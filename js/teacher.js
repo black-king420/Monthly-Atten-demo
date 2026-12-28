@@ -1,7 +1,7 @@
 import { db, storage, doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, serverTimestamp,
-         ref, uploadBytes, getDownloadURL, requireRole, logout, loadSchool, getLogoUrl, changePassword, wingName, wingShift } from "../lib/firebase.js";
-import { $, $$, esc, toast, setFavicon, initInstall, modal, confirmBox, setLoading, initTheme, toggleTheme, icon, monthKey, monthLabel, fmtDate, passwordModal, askRemoval, removedTable, confetti } from "../lib/ui.js";
-import { sums, isExcluded, STATUSES, buildClassWorkbook, wbBlob, saveWb } from "../lib/excel.js";
+         ref, uploadBytes, getDownloadURL, requireRole, logout, loadSchool, getLogoUrl, changePassword, wingName, wingShift } from "./firebase.js";
+import { $, $$, esc, toast, setFavicon, initInstall, modal, confirmBox, setLoading, initTheme, toggleTheme, icon, monthKey, monthLabel, fmtDate, passwordModal, askRemoval, removedTable, confetti } from "./ui.js";
+import { sums, isExcluded, STATUSES, buildClassWorkbook, wbBlob, saveWb } from "./excel.js";
 
 initTheme();
 const me = await requireRole("teacher");
@@ -203,7 +203,7 @@ async function publish() {
   setLoading(false);
 }
 async function downloadRec(rec = S.rec) {
-  
+  if (rec?.fileUrl) return window.open(rec.fileUrl, "_blank");
   await saveWb(buildClassWorkbook(rec, school.name), `${rec.className}_${rec.month}.xlsx`);
 }
 

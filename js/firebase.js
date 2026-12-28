@@ -1,15 +1,15 @@
-import { initializeApp, deleteApp } from "firebase/app";
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword,
-         updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "firebase/auth";
-import { getFirestore, doc, getDoc } from "firebase/firestore";
-import { getStorage, ref, getDownloadURL } from "firebase/storage";
-import { getFunctions, httpsCallable } from "firebase/functions";
+         updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getStorage, ref, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
 
 export {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
   onSnapshot, writeBatch, serverTimestamp, deleteField, orderBy, limit
-} from "firebase/firestore";
-export { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+export { ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 export { signInWithEmailAndPassword, signOut, onAuthStateChanged };
 
 export const firebaseConfig = {
@@ -42,17 +42,17 @@ export const wingShift = id => WINGS.find(w => w.id === id)?.shift || "Morning";
 
 export const toEmail = u => `${String(u).trim().toLowerCase().replace(/[^a-z0-9._-]/g, "")}@${EMAIL_DOMAIN}`;
 
-export async function logout() { await signOut(auth); location.replace("/"); }
+export async function logout() { await signOut(auth); location.replace("index.html"); }
 
 /** Guards a page: returns the profile or redirects to login. */
 export function requireRole(role) {
   return new Promise(resolve => {
     const off = onAuthStateChanged(auth, async u => {
       off();
-      if (!u) return location.replace("/");
+      if (!u) return location.replace("index.html");
       const s = await getDoc(doc(db, "users", u.uid));
       const p = s.exists() ? s.data() : null;
-      if (!p || String(p.role ?? "").trim().toLowerCase() !== role || p.active === false) { await signOut(auth); return location.replace("/"); }
+      if (!p || String(p.role ?? "").trim().toLowerCase() !== role || p.active === false) { await signOut(auth); return location.replace("index.html"); }
       resolve({ uid: u.uid, ...p });
     });
   });

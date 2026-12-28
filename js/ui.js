@@ -129,7 +129,7 @@ export function setFavicon(url) {
 
 /* Installable app: registers the service worker and shows an "Install app" button when the browser allows it. */
 export function initInstall() {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
   if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) return;
   let ev = null;
   const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua), android = /android/i.test(ua);

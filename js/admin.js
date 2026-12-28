@@ -1,8 +1,8 @@
 import { db, storage, doc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp, deleteField, orderBy, limit,
          ref, uploadBytes, getDownloadURL, deleteObject, requireRole, logout, loadSchool, getLogoUrl, createTeacherAuth, changePassword,
-         WINGS, wingName, wingShift } from "../lib/firebase.js";
-import { $, $$, esc, slug, setFavicon, initInstall, toast, modal, confirmBox, setLoading, initTheme, toggleTheme, icon, monthKey, monthLabel, pct, fmtDate, randomPassword, passwordModal } from "../lib/ui.js";
-import { sums, buildWorkbook, buildClassWorkbook, saveWb, wbBlob, classSort, buildAllStudentsWorkbook, buildWingStudentsWorkbook, studentRows } from "../lib/excel.js";
+         WINGS, wingName, wingShift } from "./firebase.js";
+import { $, $$, esc, slug, setFavicon, initInstall, toast, modal, confirmBox, setLoading, initTheme, toggleTheme, icon, monthKey, monthLabel, pct, fmtDate, randomPassword, passwordModal } from "./ui.js";
+import { sums, buildWorkbook, buildClassWorkbook, saveWb, wbBlob, classSort, buildAllStudentsWorkbook, buildWingStudentsWorkbook, studentRows } from "./excel.js";
 
 initTheme();
 const me = await requireRole("admin");
@@ -142,7 +142,7 @@ function recordModal(r) {
     actions: [{ label: "Close", cls: "ghost" }, { label: "Download Excel", cls: "primary", onClick: async () => { await downloadRec(r); return false; } }] });
 }
 async function downloadRec(r) {
-  
+  if (r.fileUrl) return window.open(r.fileUrl, "_blank");
   await saveWb(buildClassWorkbook(r, school.name), `${r.className}_${r.month}.xlsx`);
 }
 

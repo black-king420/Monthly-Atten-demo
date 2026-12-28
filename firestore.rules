@@ -9,16 +9,11 @@ service cloud.firestore {
     function isAdmin()   { return hasProfile() && profile().role == 'admin'   && profile().get('active', true) == true; }
     function isTeacher() { return hasProfile() && profile().role == 'teacher' && profile().get('active', true) == true; }
     function isVP()      { return hasProfile() && profile().role == 'vp'      && profile().get('active', true) == true; }
-    function classData(cid) { return get(/databases/$(database)/documents/classes/$(cid)).data; }
-    function ownsClass(cid) { return classData(cid).teacherUid == request.auth.uid; }
-    function validRegister(id) {
+    function validRegister() {
       return request.resource.data.status in ['draft', 'published']
           && request.resource.data.rows is list
           && request.resource.data.rows.size() <= 300
-          && request.resource.data.teacherUid == request.auth.uid
-          && id == request.resource.data.classId + '_' + request.resource.data.month
-          && ownsClass(request.resource.data.classId)
-          && request.resource.data.wing == classData(request.resource.data.classId).wing;
+          && request.resource.data.teacherUid == request.auth.uid;
     }
 
     /* ---------- users: only the admin creates / edits teachers (name, ID number, class, wing, active) ---------- */
@@ -57,13 +52,14 @@ service cloud.firestore {
 
     /* ---------- monthly attendance registers ---------- */
     match /attendance/{id} {
-      allow read: if isAdmin() || (isVP() && resource.data.wing == profile().wing) || (isTeacher() && (resource == null || resource.data.teacherUid == request.auth.uid || ownsClass(resource.data.classId)));
+      allow read: if isAdmin() || (isVP() && resource.data.wing == profile().wing) || (isTeacher() && (resource == null || resource.data.teacherUid == request.auth.uid));
       allow create, update: if isVP() && request.resource.data.wing == profile().wing && (resource == null || resource.data.wing == profile().wing) && request.resource.data.rows is list && request.resource.data.rows.size() <= 300
                             && request.resource.data.status in ['draft', 'published'];
-      allow create: if isTeacher() && validRegister(id);
+      allow create: if isTeacher() && validRegister()
+                    && get(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid;
       allow update: if isAdmin()
-                    || (isTeacher() && resource.data.status == 'draft'
-                        && resource.data.classId == request.resource.data.classId && validRegister(id));
+                    || (isTeacher() && resource.data.teacherUid == request.auth.uid
+                        && resource.data.status == 'draft' && validRegister());
       allow delete: if isAdmin();
     }
 

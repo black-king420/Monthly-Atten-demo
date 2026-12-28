@@ -96,7 +96,7 @@ export function buildWorkbook({ school, month, title, classes, records, wingName
       const info = addClassSheet(wb, rec, school), q = `'${info.name.replace(/'/g, "''")}'!`;
       const pr = `${q}${col(info.pc)}${info.r0}:${col(info.pc)}${info.r1}`, ar = `${q}${col(info.ac)}${info.r0}:${col(info.ac)}${info.r1}`;
       const s = sums(rec.rows);
-      sm.getRow(r).values = [...row, "Published", { formula: `COUNTA(${q}D${info.r0}:D${info.r1})`, result: s.students },
+      sm.getRow(r).values = [...row, "Published", { formula: `COUNTA(${q}C${info.r0}:C${info.r1})`, result: s.students },
         { formula: `SUM(${pr})`, result: s.present }, { formula: `SUM(${ar})`, result: s.absent },
         { formula: `IF(${col(6 + o)}${r}+${col(7 + o)}${r}=0,0,${col(6 + o)}${r}/(${col(6 + o)}${r}+${col(7 + o)}${r}))`, result: s.pct / 100 },
         { formula: `COUNTIF(${ar},">3")`, result: s.long }, toDate(rec.publishedAt)?.toLocaleDateString("en-GB") || ""];

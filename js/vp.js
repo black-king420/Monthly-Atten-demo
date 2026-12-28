@@ -1,6 +1,6 @@
-import { db, doc, setDoc, updateDoc, deleteDoc, deleteField, createTeacherAuth, setTeacherPassword, wingShift, collection, query, where, onSnapshot, writeBatch, serverTimestamp, requireRole, logout, loadSchool, getLogoUrl, changePassword, WINGS, wingName } from "../lib/firebase.js";
-import { $, $$, esc, slug, confirmBox, randomPassword, askRemoval, removedTable, fxCount, setFavicon, initInstall, toast, modal, setLoading, initTheme, toggleTheme, icon, monthKey, monthLabel, pct, passwordModal } from "../lib/ui.js";
-import { sums, isExcluded, STATUSES, classSort, buildClassWorkbook, buildWingStudentsWorkbook, saveWb } from "../lib/excel.js";
+import { db, doc, setDoc, updateDoc, deleteDoc, deleteField, createTeacherAuth, setTeacherPassword, wingShift, collection, query, where, onSnapshot, writeBatch, serverTimestamp, requireRole, logout, loadSchool, getLogoUrl, changePassword, WINGS, wingName } from "./firebase.js";
+import { $, $$, esc, slug, confirmBox, randomPassword, askRemoval, removedTable, fxCount, setFavicon, initInstall, toast, modal, setLoading, initTheme, toggleTheme, icon, monthKey, monthLabel, pct, passwordModal } from "./ui.js";
+import { sums, isExcluded, STATUSES, classSort, buildClassWorkbook, buildWingStudentsWorkbook, saveWb } from "./excel.js";
 
 initTheme(); document.body.classList.add("vp");
 const me = await requireRole("vp");
@@ -104,7 +104,7 @@ function attModal(c) {
     actions: [{ label: "Cancel", cls: "ghost" }, { label: "Save changes", cls: "primary", onClick: async b => {
       const out = rows.map((x, i) => { const tr = $$("tbody tr", b)[i], g = f => $(`[data-f=${f}]`, tr), status = g("status").value, ex = isExcluded(status), n = f => g(f).value === "" || ex ? null : Math.min(Math.max(+g(f).value, 0), days);
         return { ...x, present: n("present"), absent: n("absent"), status, reason: g("reason").value.trim() }; });
-      const s = sums(out), status = $("#vSt", b).value, d = { classId: c.id, className: c.name, wing: c.wing, month: S.month, teacherUid: c.teacherUid || null, teacherName: c.teacherName || "", teachingDays: days, status, rows: out, pnet: c.pnet || "", shift: c.shift || wingShift(c.wing), fileUrl: null, filePath: null,
+      const s = sums(out), status = $("#vSt", b).value, d = { classId: c.id, className: c.name, wing: c.wing, month: S.month, teacherUid: c.teacherUid || null, teacherName: c.teacherName || "", teachingDays: days, status, rows: out,
         summary: { present: s.present, absent: s.absent, pct: +s.pct.toFixed(1) }, editedBy: me.name || "Vice Principal", editedAt: serverTimestamp(), updatedAt: serverTimestamp() };
       if (status === "published" && r?.status !== "published") d.publishedAt = serverTimestamp();
       await setDoc(doc(db, "attendance", `${c.id}_${S.month}`), d, { merge: true }); toast("Attendance saved", "success"); } }] });
