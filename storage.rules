@@ -1,0 +1,31 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() { return request.auth != null; }
+    function profile() { return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin()   { return signedIn() && profile().role == 'admin'   && profile().get('active', true) == true; }
+    function isTeacher() { return signedIn() && profile().role == 'teacher' && profile().get('active', true) == true; }
+
+    /* school logo — shown on the login page, so public read; only the admin changes it */
+    match /branding/{file} {
+      allow read: if true;
+      allow create, update: if isAdmin() && request.resource.size < 2 * 1024 * 1024
+                            && request.resource.contentType.matches('image/.*');
+      allow delete: if isAdmin();
+    }
+
+    /* Excel copies of every export the admin downloads (students / wing-wise / attendance) */
+    match /exports/{type}/{file} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin() && request.resource.size < 20 * 1024 * 1024;
+    }
+
+    /* the register a teacher publishes — a teacher can only write / read their own class's file */
+    match /registers/{month}/{file} {
+      allow read: if isAdmin() || (isTeacher() && file == profile().classId + '.xlsx');
+      allow create, update: if isTeacher() && file == profile().classId + '.xlsx' && request.resource.size < 5 * 1024 * 1024;
+      allow delete: if isAdmin();
+    }
+  }
+}
